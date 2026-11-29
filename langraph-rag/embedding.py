@@ -49,12 +49,12 @@ def load_index(
     )
 
 
-if __name__ == "__main__":
-    chunks = load_and_split(DOCS_DIR)
-    store = build_index(chunks)
-    print(f"Saved {store.index.ntotal} vectors to {INDEX_DIR!r}")
+# if __name__ == "__main__":
+#     chunks = load_and_split(DOCS_DIR)
+#     store = build_index(chunks)
+#     print(f"Saved {store.index.ntotal} vectors to {INDEX_DIR!r}")
 
-    # Quick sanity check: reload and search.
-    results = load_index().similarity_search("What is AI?", k=2)
-    for doc in results:
-        print(f"- {doc.metadata['source']}: {doc.page_content[:80]!r}")
+#     # Quick sanity check: reload and search.
+#     results = load_index().similarity_search("What is AI?", k=2)
+#     for doc in results:
+#         print(f"- {doc.metadata['source']}: {doc.page_content[:80]!r}")
