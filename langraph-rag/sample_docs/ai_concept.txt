@@ -220,3 +220,241 @@ Design human-centered AI experiences with clear interfaces, strong UX, and thoug
 Build and integrate AI systems, from data pipelines and models to full digital products and connected devices.
 Govern and evolve AI solutions over time, focusing on safety, ethics, and continuous improvement.
 If you have a project where you want to apply these key concepts of AI, we’d be glad to connect, review your ideas or challenges, and explore what’s possible.
+
+
+Additional Key Concepts of AI
+
+The sections below extend the overview above with concepts that power many modern AI applications, especially systems built on large language models.
+
+Transformers and the Attention Mechanism
+The transformer is a neural network architecture introduced in 2017 in the paper "Attention Is All You Need." It has since become the foundation for most modern language, vision, and multimodal models.
+
+The key idea behind the transformer is attention. Instead of reading a sentence strictly one word at a time, the model looks at all the words at once and learns how much each word should "pay attention" to every other word. In the sentence "The trophy didn't fit in the suitcase because it was too big," attention helps the model work out that "it" refers to the trophy, not the suitcase.
+
+Important properties of transformers include:
+
+Parallel processing: Because the model looks at the whole sequence at once, training can run efficiently on GPUs and other accelerators.
+Long-range context: Attention lets the model connect words or tokens that are far apart in a document.
+Scalability: Transformers keep improving as they are given more data, more parameters, and more compute, which made today's large language models possible.
+Versatility: The same architecture is used for text, images (vision transformers), audio, code, and combinations of these.
+
+Large Language Models (LLMs) and Tokens
+A large language model is a transformer trained on very large amounts of text to predict the next token in a sequence. A token is a small chunk of text—often a word, part of a word, or a punctuation mark. For example, the word "unbelievable" might be split into the tokens "un," "believ," and "able."
+
+By repeatedly predicting the next token, an LLM can write paragraphs, answer questions, translate languages, summarize documents, and generate code. Although the training objective is simple, models trained at large scale develop broad abilities in reasoning, following instructions, and using language.
+
+Key terms related to LLMs:
+
+Parameters: The internal numerical weights the model learns during training. Large models can have billions or even trillions of parameters.
+Context window: The maximum number of tokens the model can consider at once, including the prompt and its response. A larger context window lets the model work with longer documents and conversations.
+Pre-training: The first, most expensive phase, where the model learns general language patterns from a large text corpus.
+Instruction tuning and alignment: Later training phases that teach the model to follow instructions and behave helpfully and safely, often using techniques like reinforcement learning from human feedback (RLHF).
+Temperature: A setting that controls how random the model's output is. Low temperature gives more focused, predictable answers; high temperature gives more varied, creative answers.
+Inference: The process of running a trained model to generate output for a new input.
+
+Embeddings and Vector Representations
+An embedding is a list of numbers (a vector) that represents the meaning of a piece of data, such as a word, sentence, document, image, or product. Embedding models are trained so that items with similar meanings end up close together in this numerical space.
+
+For example, the sentences "How do I reset my password?" and "I forgot my login credentials" use different words, but their embeddings would be close together because they mean nearly the same thing. A sentence about baking bread would sit far away from both.
+
+Embeddings are useful for:
+
+Semantic search: Finding documents by meaning rather than exact keyword matches.
+Recommendations: Suggesting products, articles, or songs similar to ones a user liked.
+Clustering and classification: Grouping similar items or labeling them with very little training data.
+Duplicate detection: Spotting near-identical support tickets, records, or documents.
+
+Similarity between embeddings is usually measured with cosine similarity or Euclidean (L2) distance. Typical embedding vectors have hundreds to a few thousand dimensions.
+
+Vector Databases and Similarity Search
+A vector database stores embeddings and can quickly find the vectors closest to a query vector. This operation is called nearest-neighbor search. Comparing a query against every stored vector becomes slow when there are millions of items, so vector databases use approximate nearest neighbor (ANN) algorithms that trade a tiny amount of accuracy for very large speed gains.
+
+Common approaches and tools include:
+
+FAISS: An open-source library from Meta for efficient similarity search and clustering of dense vectors, often used as a local, in-memory index.
+HNSW (Hierarchical Navigable Small World graphs): A graph-based ANN algorithm used by many vector databases.
+Managed and open-source vector stores: Systems such as Pinecone, Weaviate, Milvus, Qdrant, Chroma, and the pgvector extension for PostgreSQL.
+
+Many vector stores also support metadata filtering, so a search can be restricted to, for example, documents from a certain date range, author, or department.
+
+Retrieval-Augmented Generation (RAG)
+Retrieval-augmented generation is a technique that combines a search step with a language model. Instead of relying only on what the model learned during training, a RAG system first retrieves relevant information from an external knowledge source and then gives that information to the model as context when it generates an answer.
+
+A typical RAG pipeline works in these steps:
+
+Load: Collect source documents such as PDFs, web pages, text files, or database records.
+Chunk: Split the documents into smaller pieces, for example 500 to 1,000 characters each, often with some overlap between chunks so ideas are not cut off at boundaries.
+Embed: Convert each chunk into an embedding vector using an embedding model.
+Index: Store the vectors, along with the original text and metadata, in a vector database.
+Retrieve: When a user asks a question, embed the question and find the most similar chunks.
+Generate: Pass the retrieved chunks and the question to an LLM, which writes an answer grounded in that context.
+
+Benefits of RAG include:
+
+Up-to-date knowledge: The knowledge base can be updated without retraining the model.
+Private and domain-specific data: Organizations can answer questions about internal documents the model never saw during training.
+Fewer hallucinations: Grounding answers in retrieved text makes responses more factual.
+Citations: The system can show which source documents an answer came from, which builds trust and makes answers easy to check.
+
+Common ways to improve a RAG system include hybrid search (combining keyword search such as BM25 with vector search), re-ranking retrieved results with a dedicated model, rewriting or expanding the user's query, tuning chunk size and overlap, and adding metadata filters.
+
+AI Agents and Tool Use
+An AI agent is a system that uses a language model to decide which actions to take in order to reach a goal. Rather than producing a single answer, an agent can plan, call tools, look at the results, and repeat until the task is done.
+
+Tools are functions the agent is allowed to call, such as searching the web, querying a database, running code, reading files, sending an email, or calling an internal API. The model chooses a tool and its arguments, the application runs the tool, and the result is fed back to the model for its next decision. This loop is sometimes described as "reason, act, observe."
+
+Core building blocks of agents include:
+
+Planning: Breaking a large goal into smaller steps.
+Memory: Keeping track of earlier steps in a task (short-term memory) and storing useful facts across sessions (long-term memory).
+Tool use: Taking actions in the outside world through well-defined interfaces.
+Reflection: Checking its own work and correcting mistakes before giving a final answer.
+
+Frameworks such as LangChain and LangGraph help developers build agents and multi-step workflows. LangGraph represents a workflow as a graph of nodes (steps) and edges (transitions), with shared state passed between nodes. This makes it possible to build loops, branches, human-in-the-loop approval steps, and multi-agent systems in which specialized agents work together.
+
+An "agentic RAG" system combines these ideas: the agent decides when retrieval is needed, which knowledge source to search, whether the retrieved documents are relevant, and whether to rewrite the query and search again before answering.
+
+Prompt Engineering
+Prompt engineering is the practice of writing and structuring the instructions given to a language model to get reliable, high-quality results. Because LLMs respond to natural language, small changes in wording, context, or examples can noticeably change the output.
+
+Useful prompting techniques include:
+
+Clear instructions: State the task, the audience, the desired format, and any constraints.
+System prompts: Set the model's role, tone, and rules for the whole conversation.
+Few-shot examples: Include a few sample inputs and ideal outputs so the model can copy the pattern.
+Step-by-step reasoning: Ask the model to work through a problem in steps before giving a final answer, which often improves accuracy on complex tasks.
+Structured output: Ask for JSON or another fixed format so other software can parse the response.
+Grounding: Tell the model to answer only from the provided context and to say "I don't know" when the context does not contain the answer.
+
+Fine-Tuning and Transfer Learning
+Transfer learning is the idea of taking a model that was already trained on a large, general dataset and adapting it to a new, more specific task. This saves a great deal of data, time, and compute compared with training a model from scratch.
+
+Fine-tuning is the most common form of transfer learning. A pre-trained model is trained further on a smaller, task-specific dataset—for example, customer support conversations, medical notes, or legal contracts—so it learns the vocabulary, style, and patterns of that domain.
+
+Parameter-efficient fine-tuning (PEFT) methods, such as LoRA (Low-Rank Adaptation), update only a small number of extra parameters instead of the whole model. This makes fine-tuning much cheaper and lets one base model support many specialized adapters.
+
+Choosing between prompting, RAG, and fine-tuning:
+
+Prompting is the fastest and cheapest place to start and works well for many tasks.
+RAG is best when the model needs access to specific, changing, or private knowledge.
+Fine-tuning is best when the model needs to learn a consistent style, format, or specialized behavior that is hard to describe in a prompt.
+Many production systems combine all three.
+
+Hallucinations and Model Limitations
+A hallucination is output from an AI model that sounds confident and plausible but is false or not supported by any source. For example, a model might invent a citation, a statistic, or a product feature that does not exist.
+
+Hallucinations happen because language models generate text that is statistically likely, not text that has been checked against facts. Other common limitations include:
+
+Knowledge cutoff: A model only knows about events up to the date its training data was collected.
+Bias: Models can reflect and amplify biases present in their training data.
+Sensitivity to wording: Slightly different prompts can produce different answers.
+Limited context: Information outside the context window is invisible to the model.
+Weak arithmetic and exact recall: Without tools, models may make mistakes in precise calculations or exact quotations.
+
+Ways to reduce these problems include grounding answers with RAG, asking the model to cite sources, giving it tools such as calculators or code execution, adding automated checks, and keeping a human in the loop for high-stakes decisions.
+
+Evaluating AI Systems
+Evaluation measures how well an AI system performs and whether changes make it better or worse. Without evaluation, it is hard to know if a new prompt, model, or retrieval setting is actually an improvement.
+
+Common metrics for traditional machine learning include:
+
+Accuracy: The share of predictions that are correct.
+Precision: Of the items the model labeled positive, how many really were positive.
+Recall: Of all the truly positive items, how many the model found.
+F1 score: A single number that balances precision and recall.
+Mean squared error: For predicting numbers, the average of the squared differences between predicted and actual values.
+
+For RAG and LLM applications, teams often measure:
+
+Retrieval quality: Whether the right chunks appear in the top results (for example, recall@k or mean reciprocal rank).
+Faithfulness: Whether the answer is supported by the retrieved context.
+Answer relevance: Whether the answer actually addresses the question.
+Latency and cost: How long a response takes and how much it costs to produce.
+
+Evaluation can use a labeled test set, human reviewers, or an "LLM-as-a-judge" approach, where a separate model scores responses against defined criteria. Tools such as RAGAS, LangSmith, and other evaluation frameworks help automate this process.
+
+Overfitting, Underfitting, and Generalization
+Generalization is a model's ability to perform well on new data it has not seen before—the real goal of machine learning.
+
+Overfitting happens when a model memorizes the training data, including its noise, instead of learning the underlying pattern. It scores very well on training data but poorly on new data. It is like a student who memorizes the answers to last year's exam but cannot solve new problems.
+
+Underfitting happens when a model is too simple to capture the pattern at all, so it performs poorly on both training and new data.
+
+To detect and prevent these problems, data is usually split into training, validation, and test sets. Common remedies for overfitting include gathering more data, data augmentation, regularization, dropout, early stopping, and using a simpler model.
+
+MLOps and LLMOps
+MLOps (machine learning operations) applies DevOps practices to machine learning. It covers the full life cycle of a model: collecting and versioning data, training and tracking experiments, testing, deploying, monitoring, and retraining.
+
+Important MLOps practices include:
+
+Data and model versioning: Knowing exactly which data and code produced each model.
+Experiment tracking: Recording parameters, metrics, and results so experiments can be compared and reproduced.
+Continuous integration and deployment: Automatically testing and releasing models.
+Monitoring: Watching for data drift (when real-world input changes over time) and model drift (when performance drops).
+Feedback loops: Using real-world results to improve the next version of the model.
+
+LLMOps extends these ideas to applications built on large language models, adding concerns such as prompt versioning, tracing multi-step agent runs, managing token costs, caching responses, guarding against prompt injection, and continuously evaluating output quality.
+
+Edge AI
+Edge AI means running AI models directly on local devices—such as phones, cameras, robots, cars, or industrial sensors—instead of sending data to the cloud for processing.
+
+Benefits of edge AI include:
+
+Low latency: Decisions happen in milliseconds, which is critical for robots and vehicles.
+Privacy: Sensitive data such as video or voice can stay on the device.
+Reliability: The system keeps working without a network connection.
+Lower bandwidth costs: Less raw data needs to be sent to the cloud.
+
+To fit on small devices, models are often compressed using techniques such as quantization (storing weights with fewer bits), pruning (removing unneeded connections), and knowledge distillation (training a small "student" model to mimic a larger "teacher" model).
+
+Multimodal AI
+Multimodal AI systems can understand and generate more than one type of data, such as text, images, audio, and video. A multimodal model might describe what is happening in a photo, answer questions about a chart, transcribe and summarize a meeting, or generate an image from a written description.
+
+Multimodal capabilities are especially valuable for robotics, accessibility tools, document processing (for example, reading scanned forms and invoices), and customer support, where users may share screenshots or photos along with text.
+
+Responsible AI, Ethics, and Safety
+As AI becomes part of important decisions, building it responsibly is essential. Responsible AI focuses on making sure systems are fair, safe, transparent, and accountable.
+
+Key principles of responsible AI include:
+
+Fairness: Testing for and reducing bias so systems do not treat groups of people unfairly.
+Transparency and explainability: Helping people understand how and why an AI system reached a decision.
+Privacy and security: Protecting personal data and defending systems against attacks such as prompt injection, data poisoning, and model theft.
+Accountability: Making clear who is responsible for an AI system's behavior and outcomes.
+Human oversight: Keeping people involved in decisions with significant consequences.
+Robustness and safety: Making sure systems behave reliably, even with unusual or adversarial inputs.
+
+Regulations and frameworks such as the EU AI Act and the NIST AI Risk Management Framework give organizations guidance for assessing and managing AI risk.
+
+Glossary of Common AI Terms
+
+Algorithm: A set of step-by-step instructions a computer follows to solve a problem.
+Artificial General Intelligence (AGI): A hypothetical AI that could match or exceed human ability across nearly all intellectual tasks.
+Backpropagation: The method neural networks use to calculate how each weight should change to reduce errors during training.
+Batch size: The number of training examples processed before the model's weights are updated.
+Chunking: Splitting long documents into smaller pieces for embedding and retrieval.
+Classification: Predicting which category an input belongs to.
+Clustering: Grouping similar items together without labels.
+Context window: The amount of text, measured in tokens, a language model can consider at once.
+Dataset: A collection of data used to train, validate, or test a model.
+Embedding: A numerical vector that represents the meaning of data.
+Epoch: One complete pass through the entire training dataset.
+Feature: A measurable property of the data used as input to a model.
+Foundation model: A large model trained on broad data that can be adapted to many tasks.
+Gradient descent: An optimization method that adjusts model weights step by step to reduce error.
+Ground truth: The correct, verified answer used to train or evaluate a model.
+Hallucination: Confident but incorrect or unsupported output from an AI model.
+Hyperparameter: A setting chosen before training, such as learning rate or number of layers.
+Inference: Using a trained model to make predictions on new data.
+Label: The correct answer attached to a training example in supervised learning.
+Learning rate: How large a step the model takes when updating its weights during training.
+Loss function: A measure of how far a model's predictions are from the correct answers.
+Prompt: The input text or instructions given to a generative AI model.
+Regression: Predicting a continuous number, such as a price or temperature.
+Reranking: Reordering retrieved results with a more precise model to put the most relevant first.
+Semantic search: Search based on meaning rather than exact keyword matches.
+Token: A small unit of text that a language model reads and generates.
+Training data: The examples a model learns from.
+Vector database: A database designed to store embeddings and quickly find similar ones.
+Weights: The learned numerical values inside a model that determine its behavior.
+Zero-shot learning: A model performing a task it was not given any specific examples for.

@@ -2,7 +2,6 @@ from dotenv import load_dotenv
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
-
 from doc_load import DOCS_DIR, INDEX_DIR, load_and_split
 
 load_dotenv()
