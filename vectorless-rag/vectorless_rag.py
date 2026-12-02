@@ -31,6 +31,13 @@ def get_or_upload_document(file_path: str) -> str:
     return doc_id
 
 
+def print_tree(nodes, level=0):
+    """Print the document tree as an indented outline of section titles and pages."""
+    for node in nodes:
+        print("  " * level + f"- {node['title']} (pages {node['start_index']}-{node['end_index']})")
+        print_tree(node.get("nodes", []), level + 1)
+
+
 doc_id = get_or_upload_document(PDF_FILE_PATH)
 
 # Blocks until processing is done (returns at once if already completed);
@@ -43,13 +50,14 @@ while True:
         status_result = pi_client.get_document(doc_id=doc_id)
         status = status_result["status"]
         print(f"Document status: {status}")
-        if status == "complete":
-            doc_tree = pi_client.get_document_tree(doc_id=doc_id)
+        if status == "completed":
+            doc_tree = pi_client.get_tree(doc_id=doc_id)
             print("Document tree fetched successfully.")
+            print_tree(doc_tree["result"])
             break
         elif status == "failed":
-            print("Document is still processing. Retrying in 5 seconds...")
-            time.sleep(5)
+            # SystemExit is not caught by `except Exception` below, so this stops the loop
+            raise SystemExit("Document processing failed in PageIndex.")
     except Exception as e:
         print(f"Error fetching document tree: {e}. Retrying in 5 seconds...")
         time.sleep(5)
