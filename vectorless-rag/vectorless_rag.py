@@ -79,6 +79,39 @@ def fetch_node_text(doc_id: str, node_ids: list) -> list:
     ]
 
 
+def generate_answer(query: str, nodes: list, model: str = "openai/gpt-oss-120b",
+                    max_chars: int = 12000) -> str:
+    """Send the retrieved node texts to the LLM (via Groq) and return its answer to the query.
+
+    Texts are cut to max_chars in total (~3k tokens) to stay under Groq's free-tier limit.
+    """
+    if not nodes:
+        return "No relevant sections were found in the document."
+
+    per_node = max_chars // len(nodes)
+    context = "\n\n".join(
+        f"[{n['node_id']}] {n['title']} (pages {n['pages']})\n{n['text'][:per_node]}"
+        for n in nodes
+    )
+
+    prompt = f"""Answer the question using the document sections below.
+If they explain the concept without using the exact term, summarise that explanation as the answer.
+Only say you don't know if the sections are unrelated to the question.
+Mention the section ids and pages you used.
+
+Question: {query}
+
+Sections:
+{context}"""
+
+    response = groq_client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0,
+    )
+    return response.choices[0].message.content
+
+
 def compact_tree(nodes, summary_chars=150) -> list:
     """Keep only id, title, page and a short summary per node, so the prompt fits Groq's token limit."""
     return [

@@ -5,6 +5,7 @@ from vectorless_rag import (
     count_nodes,
     llm_tree_search,
     fetch_node_text,
+    generate_answer,
 )
 
 
@@ -24,9 +25,12 @@ def main():
         print(f"\nThinking: {result['thinking']}")
         print(f"Relevant nodes: {result['node_list']}")
 
-        for node in fetch_node_text(doc_id, result["node_list"]):
-            print(f"\n--- [{node['node_id']}] {node['title']} (pages {node['pages']}) ---")
-            print(node["text"][:1000])
+        nodes = fetch_node_text(doc_id, result["node_list"])
+        for node in nodes:
+            print(f"  - [{node['node_id']}] {node['title']} (pages {node['pages']})")
+
+        answer = generate_answer(query, nodes)
+        print(f"\nAnswer:\n{answer}")
 
 
 if __name__ == "__main__":
