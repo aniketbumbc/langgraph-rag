@@ -3,9 +3,7 @@ from vectorless_rag import (
     fetch_high_level_tree,
     print_tree_structure,
     count_nodes,
-    llm_tree_search,
-    fetch_node_text,
-    generate_answer,
+    vectorless_rag,
 )
 
 
@@ -21,15 +19,7 @@ def main():
         if not query:
             continue
 
-        result = llm_tree_search(query, tree)
-        print(f"\nThinking: {result['thinking']}")
-        print(f"Relevant nodes: {result['node_list']}")
-
-        nodes = fetch_node_text(doc_id, result["node_list"])
-        for node in nodes:
-            print(f"  - [{node['node_id']}] {node['title']} (pages {node['pages']})")
-
-        answer = generate_answer(query, nodes)
+        answer = vectorless_rag(query, tree)
         print(f"\nAnswer:\n{answer}")
 
 

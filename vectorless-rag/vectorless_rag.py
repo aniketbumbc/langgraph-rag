@@ -159,6 +159,30 @@ Reply only in this JSON format:
     }
 
 
+def vectorless_rag(query: str, tree: list, verbose: bool = True) -> str:
+    """
+    Full end-to-end PageIndex RAG pipeline:
+
+    Step 1: LLM Tree Search   → finds relevant node_ids
+    Step 2: Node Retrieval    → fetches section content
+    Step 3: Answer Generation → produces cited answer
+    """
+    # Step 1: LLM Tree Search
+    search = llm_tree_search(query, tree)
+    if verbose:
+        print(f"\nThinking: {search['thinking']}")
+        print(f"Relevant nodes: {search['node_list']}")
+
+    # Step 2: Node Retrieval (doc_id is set at module level below)
+    nodes = fetch_node_text(doc_id, search["node_list"])
+    if verbose:
+        for node in nodes:
+            print(f"  - [{node['node_id']}] {node['title']} (pages {node['pages']}) chars={len(node['text'])}")
+
+    # Step 3: Answer Generation
+    return generate_answer(query, nodes)
+
+
 doc_id = get_or_upload_document(PDF_FILE_PATH)
 
 # Blocks until processing is done (returns at once if already completed);
