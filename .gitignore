@@ -16,3 +16,6 @@ wheels/
 # OS / editor
 .DS_Store
 .idea/
+
+# Documents
+*.pdf
