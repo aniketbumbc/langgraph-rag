@@ -38,6 +38,94 @@ def print_tree(nodes, level=0):
         print_tree(node.get("nodes", []), level + 1)
 
 
+def fetch_high_level_tree(doc_id: str) -> list:
+    """Fetch the whole tree as structure only: titles, node_ids, pages and summaries, no page text."""
+    tree = pi_client.get_tree(doc_id=doc_id, node_summary=True, include_text=False)
+    return tree["result"]
+
+
+def print_tree_structure(nodes, level=0):
+    """Print each node as '[id] title  (p.N)'; child nodes are indented under a '└──' branch."""
+    for node in nodes:
+        branch = "   " * level + "└── " if level > 0 else ""
+        print(f"{branch}[{node['node_id']}] {node['title']}  (p.{node['start_index']})")
+        print_tree_structure(node.get("nodes", []), level + 1)
+
+
+def count_nodes(nodes) -> int:
+    """Count all nodes in the tree, including every nested child."""
+    return sum(1 + count_nodes(node.get("nodes", [])) for node in nodes)
+
+
+def fetch_node_text(doc_id: str, node_ids: list) -> list:
+    """Fetch the full tree with text and return the selected nodes as [{node_id, title, pages, text}]."""
+    full_tree = pi_client.get_tree(doc_id=doc_id, include_text=True)["result"]
+
+    def walk(nodes):
+        for node in nodes:
+            yield node
+            yield from walk(node.get("nodes", []))
+
+    node_map = {node["node_id"]: node for node in walk(full_tree)}
+    return [
+        {
+            "node_id": nid,
+            "title": node_map[nid]["title"],
+            "pages": f"{node_map[nid]['start_index']}-{node_map[nid]['end_index']}",
+            "text": node_map[nid].get("text", ""),
+        }
+        for nid in node_ids
+        if nid in node_map
+    ]
+
+
+def compact_tree(nodes, summary_chars=150) -> list:
+    """Keep only id, title, page and a short summary per node, so the prompt fits Groq's token limit."""
+    return [
+        {
+            "id": node["node_id"],
+            "title": node["title"],
+            "page": node["start_index"],
+            **({"summary": node["summary"][:summary_chars]} if node.get("summary") else {}),
+            **({"nodes": compact_tree(node["nodes"], summary_chars)} if node.get("nodes") else {}),
+        }
+        for node in nodes
+    ]
+
+
+def llm_tree_search(query: str, tree: list, model: str = "openai/gpt-oss-120b") -> dict:
+    """Core PageIndex retrieval: ask the LLM (via Groq) which tree nodes can answer the query.
+
+    Returns {"thinking": <reasoning>, "node_list": [<node_id>, ...]}.
+    """
+    prompt = f"""You are given a question and the tree structure of a document.
+Each node has an id, title, start page and a short summary.
+Find all nodes that are likely to contain the answer to the question.
+
+Question: {query}
+
+Document tree:
+{json.dumps(compact_tree(tree), separators=(",", ":"))}
+
+Reply only in this JSON format:
+{{
+  "thinking": "<your reasoning about which nodes are relevant>",
+  "node_list": ["id_1", "id_2"]
+}}"""
+
+    response = groq_client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_object"},
+        temperature=0,
+    )
+    result = json.loads(response.choices[0].message.content)
+    return {
+        "thinking": result.get("thinking", ""),
+        "node_list": result.get("node_list", []),
+    }
+
+
 doc_id = get_or_upload_document(PDF_FILE_PATH)
 
 # Blocks until processing is done (returns at once if already completed);
