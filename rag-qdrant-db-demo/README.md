@@ -29,13 +29,15 @@ A small RAG demo in Node.js that uses [Qdrant](https://qdrant.tech/) as the vect
 
 ```
 src/
-  indexingPhase.js   # connects to Qdrant; indexing step (work in progress)
+  indexingPhase.js   # creates the "items" collection and upserts menu items
+  searchPhase.js     # searches "items" with a text query and prints the top 5 hits
 ```
 
 ## Run
 
 ```bash
-npm run index
+npm run index    # index menu items (run once; the collection must not exist yet)
+npm run search   # search the indexed items
 ```
 
-This runs `node --env-file=.env src/indexingPhase.js`. `--env-file` (Node 20.6+) loads `.env`, because the code doesn't use `dotenv`.
+These run `node --env-file=.env src/<file>.js`. `--env-file` (Node 20.6+) loads `.env`, because the code doesn't use `dotenv`.

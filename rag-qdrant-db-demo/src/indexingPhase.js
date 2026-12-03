@@ -9,8 +9,6 @@ await client.createCollection('items', {
   vectors: { size: 384, distance: 'Cosine' },
 });
 
-import { QdrantClient } from '@qdrant/js-client-rest';
-
 const menuItems = [
   [
     'Pad Thai with Tofu',
