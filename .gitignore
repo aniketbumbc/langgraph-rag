@@ -22,3 +22,5 @@ wheels/
 
 # Claude instructions
 CLAUDE.md
+
+node_modules/
