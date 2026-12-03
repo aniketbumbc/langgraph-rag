@@ -7,6 +7,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "index": "node --env-file=.env src/indexingPhase.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
