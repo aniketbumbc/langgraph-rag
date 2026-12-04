@@ -1,14 +1,10 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
+import {
+  client,
+  COLLECTION_NAME,
+  EMBEDDING_MODEL,
+  VECTOR_SIZE,
+} from './config.js';
 import { menuItems } from './data/menuItems.js';
-
-const COLLECTION_NAME = 'items';
-const EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
-const VECTOR_SIZE = 384;
-
-const client = new QdrantClient({
-  url: process.env.QDRANT_URL || 'http://localhost:6333',
-  apiKey: process.env.QDRANT_API_KEY || '',
-});
 
 const { exists } = await client.collectionExists(COLLECTION_NAME);
 if (!exists) {

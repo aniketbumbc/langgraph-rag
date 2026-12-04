@@ -1,16 +1,15 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
+import { client, COLLECTION_NAME, EMBEDDING_MODEL } from './config.js';
 
-const client = new QdrantClient({
-  url: process.env.QDRANT_URL,
-  apiKey: process.env.QDRANT_API_KEY,
-});
+const queryText = process.argv[2];
+if (!queryText) {
+  console.error('Usage: npm run search -- "your question"');
+  process.exit(1);
+}
 
-const queryText = 'What are rice paper rolls?';
-
-const result = await client.query('items', {
+const result = await client.query(COLLECTION_NAME, {
   query: {
     text: queryText,
-    model: 'sentence-transformers/all-MiniLM-L6-v2',
+    model: EMBEDDING_MODEL,
   },
   limit: 5,
   with_payload: true,
