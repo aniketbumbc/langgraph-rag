@@ -5,7 +5,7 @@ const client = new QdrantClient({
   apiKey: process.env.QDRANT_API_KEY,
 });
 
-const queryText = 'What are Shrimp foods?';
+const queryText = 'What are rice paper rolls?';
 
 const result = await client.query('items', {
   query: {
