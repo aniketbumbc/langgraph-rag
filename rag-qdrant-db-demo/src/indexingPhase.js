@@ -13,6 +13,16 @@ if (!exists) {
   });
 }
 
+// Indexes so search can filter by category and price
+await client.createPayloadIndex(COLLECTION_NAME, {
+  field_name: 'category',
+  field_schema: 'text',
+});
+await client.createPayloadIndex(COLLECTION_NAME, {
+  field_name: 'price',
+  field_schema: 'float',
+});
+
 const points = menuItems.map((item, idx) => ({
   id: idx,
   vector: {
