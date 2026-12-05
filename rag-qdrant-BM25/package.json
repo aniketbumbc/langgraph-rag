@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "dev": "node --env-file=.env index.js",
+    "search": "node --env-file=.env search.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
