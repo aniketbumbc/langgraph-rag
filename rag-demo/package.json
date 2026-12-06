@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node --env-file=.env src/index.js"
   },
   "dependencies": {
+    "openai": "^7.71.0",
     "pdf-parse": "^2.4.5"
   }
 }

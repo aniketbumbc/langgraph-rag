@@ -2,7 +2,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PDFParse } from 'pdf-parse';
 
-const filePath = path.join(import.meta.dirname, 'docs', 'AI_System_Design_Guide_Codebasics.pdf');
+const filePath = path.join(
+  import.meta.dirname,
+  'docs',
+  'AI_System_Design_Guide_Codebasics.pdf',
+);
 
 export const loadDocument = async () => {
   try {
@@ -10,7 +14,6 @@ export const loadDocument = async () => {
     const parser = new PDFParse({ data: fileData });
     const result = await parser.getText();
     await parser.destroy();
-    console.log(`Loaded ${result.total} pages. Preview:\n`, result.text.slice(0, 500));
     return {
       source: path.basename(filePath),
       text: result.text,

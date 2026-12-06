@@ -1,5 +1,6 @@
 import { loadDocument } from './loadingDocs.js';
 import { cleanPages, chunkPages, addMetadata } from './chunkDocs.js';
+import { createEmbedding } from './embedding.js';
 
 const data = await loadDocument();
 if (!data) process.exit(1); // loader already logged the error
@@ -11,18 +12,6 @@ const chunks = addMetadata(
   data.source,
 );
 
-// Quick summary to check the result
-const sizes = chunks.map((chunk) => chunk.text.length);
-console.log(
-  `\nPages: ${data.totalPages} -> cleaned: ${cleaned.length} -> chunks: ${chunks.length}`,
-);
-console.log(
-  `Chunk size: min ${Math.min(...sizes)}, max ${Math.max(...sizes)}, ` +
-    `avg ${Math.round(sizes.reduce((a, b) => a + b, 0) / sizes.length)}`,
-);
-console.log(
-  '\nFirst 2 chunks:\n',
-  JSON.stringify(chunks.slice(0, 10), null, 2),
-);
+const embedding = await createEmbedding(chunks);
 
-export { chunks };
+console.log('embedding', embedding);
