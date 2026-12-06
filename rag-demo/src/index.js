@@ -1,6 +1,7 @@
 import { loadDocument } from './loadingDocs.js';
 import { cleanPages, chunkPages, addMetadata } from './chunkDocs.js';
 import { createEmbedding } from './embedding.js';
+import { storeEmbedding } from './storeEmbedding.js';
 
 const data = await loadDocument();
 if (!data) process.exit(1); // loader already logged the error
@@ -14,4 +15,4 @@ const chunks = addMetadata(
 
 const embedding = await createEmbedding(chunks);
 
-console.log('embedding', embedding);
+await storeEmbedding(chunks, embedding);
