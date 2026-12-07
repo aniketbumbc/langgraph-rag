@@ -3,7 +3,12 @@ import { retiveChunks } from './retiveChunks.js';
 import { buildContext } from './buildContext.js';
 import { generateResponseLLM } from './generateResponseLLM.js';
 
-const query = 'what is rate limiting?';
+const query = process.argv.slice(2).join(' ');
+
+if (!query) {
+  console.error('Usage: node src/query.js "your question"');
+  process.exit(1);
+}
 
 const [embedding] = await createEmbedding([{ text: query }]);
 
