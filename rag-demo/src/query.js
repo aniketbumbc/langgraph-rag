@@ -1,13 +1,15 @@
 import { createEmbedding } from './embedding.js';
 import { retiveChunks } from './retiveChunks.js';
 import { buildContext } from './buildContext.js';
+import { generateResponseLLM } from './generateResponseLLM.js';
 
-const query = 'What is low level design ?';
+const query = 'what is rate limiting?';
 
 const [embedding] = await createEmbedding([{ text: query }]);
 
 const relevantChunks = await retiveChunks(embedding);
 const context = buildContext(relevantChunks);
 
-console.log('Query:', query);
-console.log('Context:', context);
+const response = await generateResponseLLM(context, query);
+
+console.log('Response:', response);
