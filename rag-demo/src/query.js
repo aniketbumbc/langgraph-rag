@@ -11,10 +11,12 @@ if (!query) {
 }
 
 const [embedding] = await createEmbedding([{ text: query }]);
+const relevantChunks = await retiveChunks(embedding); // vector search to get relevant chunks from the vector store Dense retrival (Vector search)
+//get retrived chuncks  BM25 keyword search
 
-const relevantChunks = await retiveChunks(embedding);
+//RRF reciporical rank fusion
+
 const context = buildContext(relevantChunks);
-
 const response = await generateResponseLLM(context, query);
 
 console.log('Response:', response);
