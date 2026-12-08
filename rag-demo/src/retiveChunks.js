@@ -10,7 +10,7 @@ const COLLECTION_NAME = 'rag_demo_docs';
 export const retiveChunks = async (embedding) => {
   const { points } = await qdrantClient.query(COLLECTION_NAME, {
     query: embedding,
-    limit: 10,
+    limit: 15,
     with_payload: true,
   });
 
