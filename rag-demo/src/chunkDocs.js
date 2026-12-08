@@ -115,6 +115,40 @@ export const chunkPages = (pages, options) =>
     splitText(page.text, options).map((text) => ({ pageNumber: page.pageNumber, text }))
   );
 
+// Join all pages into one text, split it, then find which page each chunk starts on
+// (so a list that crosses a page break stays in one chunk)
+export const chunkDocument = (pages, options) => {
+  let fullText = '';
+  const pageStarts = []; // [{ pageNumber, start }]
+
+  for (const page of pages) {
+    pageStarts.push({ pageNumber: page.pageNumber, start: fullText.length });
+    fullText += page.text + '\n\n';
+  }
+
+  // page that contains a given character position
+  const pageAt = (pos) => pageStarts.findLast((p) => p.start <= pos).pageNumber;
+
+  // Cut into small pieces (<= overlap) first, then merge up to chunkSize,
+  // so chunks can grow across page/paragraph breaks and overlap really works
+  const { chunkSize = 2000, overlap = 300 } = options ?? {};
+  if (overlap >= chunkSize) throw new Error('overlap must be smaller than chunkSize');
+  const pieces = splitIntoPieces(fullText, overlap);
+  const texts = mergePieces(pieces, chunkSize, overlap).filter(Boolean);
+
+  let searchFrom = 0;
+  return texts.map((text) => {
+    const found = fullText.indexOf(text, searchFrom);
+    const start = found === -1 ? searchFrom : found;
+    searchFrom = start + 1; // chunks overlap, so move just past this start
+    return {
+      pageNumber: pageAt(start),
+      endPageNumber: pageAt(start + text.length - 1),
+      text,
+    };
+  });
+};
+
 // ---------- Step 4: add id + metadata ----------
 
 // Same input -> same UUID, so re-indexing overwrites instead of duplicating
@@ -132,6 +166,7 @@ export const addMetadata = (chunks, source) =>
     metadata: {
       source,
       pageNumber: chunk.pageNumber,
+      endPageNumber: chunk.endPageNumber ?? chunk.pageNumber,
       chunkIndex,
       totalChunks: chunks.length,
       charCount: chunk.text.length,

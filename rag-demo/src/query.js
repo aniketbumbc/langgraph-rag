@@ -16,7 +16,7 @@ const [embedding] = await createEmbedding([{ text: query }]);
 const vectorResults = await retiveChunks(embedding); // vector search to get relevant chunks from the vector store Dense retrival (Vector search)
 //get retrived chuncks  BM25 keyword search
 
-const bm25Results = retriveBM25(query); // BM25 keyword search to get relevant chunks from the index
+const bm25Results = retriveBM25(query, 10); // BM25 keyword search to get relevant chunks from the index
 
 // console.log('Dense Chunks:', vectorResults);
 // console.log('Sparse Chunks:', bm25Results);
