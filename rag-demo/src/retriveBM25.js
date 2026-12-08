@@ -71,7 +71,10 @@ if (existsSync(INDEX_FILE)) {
   engine.consolidate();
 
   // Save index + chunks (chunks are needed to map search ids back to text)
-  await writeFile(INDEX_FILE, JSON.stringify({ index: engine.exportJSON(), chunks }));
+  await writeFile(
+    INDEX_FILE,
+    JSON.stringify({ index: engine.exportJSON(), chunks }),
+  );
 }
 
 // Step 5: search the index and map result ids back to chunks
@@ -86,13 +89,13 @@ export function retriveBM25(query, limit = 5) {
 
 // Step 6: run from the CLI -> npm run bm25 -- "your question"
 // Only runs when this file is started directly, not when imported (e.g. by rrf.js)
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const query = process.argv[2];
+// if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// //   const query = process.argv[2];
 
-  if (!query) {
-    console.log('Usage: npm run bm25 -- "your question"');
-    process.exit(1);
-  }
+// //   if (!query) {
+// //     console.log('Usage: npm run bm25 -- "your question"');
+// //     process.exit(1);
+// //   }
 
-  console.log('BM25 Relevant Chunks:', retriveBM25(query));
-}
+// //   console.log('BM25 Relevant Chunks:', retriveBM25(query));
+// // }

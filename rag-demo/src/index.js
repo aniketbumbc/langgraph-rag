@@ -9,7 +9,7 @@ if (!data) process.exit(1); // loader already logged the error
 // load -> clean -> chunk -> metadata
 const cleaned = cleanPages(data.pages);
 const chunks = addMetadata(
-  chunkPages(cleaned, { chunkSize: 800, overlap: 150 }),
+  chunkPages(cleaned, { chunkSize: 2000, overlap: 150 }),
   data.source,
 );
 
