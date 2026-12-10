@@ -25,5 +25,7 @@ messages = [
 client.add(messages, user_id="user123")
 
 memories = client.get_all(filters={"user_id": "user123"})
+if not memories["results"]:
+    print("No memories found for user_id '123'.")
 for m in memories["results"]:
     print(m["memory"])
