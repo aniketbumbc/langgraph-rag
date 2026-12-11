@@ -26,3 +26,8 @@ CLAUDE.md
 node_modules/
 # BM25 index (contains document text)
 bm25-index.json
+
+# Laminar (CLI link + installed agent skills)
+.lmnr/
+.agents/
+**/.claude/skills/
