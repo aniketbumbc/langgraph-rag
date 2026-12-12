@@ -1,7 +1,6 @@
 import { openai } from '@ai-sdk/openai';
-import { generateText } from 'ai';
+import { generateText, stepCountIs } from 'ai';
 import { tools } from './tool.js';
-import { runTool } from './runTool.js';
 import { registerAiSdkTelemetry, Laminar } from '@lmnr-ai/lmnr';
 
 const MODEL = 'gpt-5-mini';
@@ -12,25 +11,19 @@ Laminar.initialize({
 });
 registerAiSdkTelemetry();
 
-export async function run(userMessage, conversationHistory) {
-  const { text, toolCalls } = await generateText({
+export async function run(userMessage, conversationHistory = []) {
+  const { text } = await generateText({
     model: openai(MODEL),
     system: SYSTEM_PROMPT,
-    prompt: userMessage,
+    messages: [...conversationHistory, { role: 'user', content: userMessage }],
     tools,
+    stopWhen: stepCountIs(5),
     experimental_telemetry: {
       isEnabled: true,
     },
   });
 
   console.log(text);
-
-  if (toolCalls) {
-    for (const toolCall of toolCalls) {
-      const result = await runTool(toolCall.toolName, toolCall.args);
-      console.log(result);
-    }
-  }
 }
 
 run(process.argv.slice(2).join(' ')).then(() => Laminar.shutdown());
