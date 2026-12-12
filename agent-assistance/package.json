@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env src/run.js",
-    "tool": "node src/runTool.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
