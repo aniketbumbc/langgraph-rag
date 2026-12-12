@@ -6,10 +6,14 @@ import { registerAiSdkTelemetry, Laminar } from '@lmnr-ai/lmnr';
 const MODEL = 'gpt-5-mini';
 const SYSTEM_PROMPT = 'You are a helpful assistant.';
 
-Laminar.initialize({
-  projectApiKey: process.env.LMNR_PROJECT_API_KEY,
-});
-registerAiSdkTelemetry();
+if (process.env.LMNR_PROJECT_API_KEY) {
+  Laminar.initialize({
+    projectApiKey: process.env.LMNR_PROJECT_API_KEY,
+  });
+  registerAiSdkTelemetry();
+} else {
+  console.warn('LMNR_PROJECT_API_KEY not set, tracing disabled.');
+}
 
 export async function run(userMessage, conversationHistory = []) {
   const { text } = await generateText({
@@ -26,4 +30,6 @@ export async function run(userMessage, conversationHistory = []) {
   console.log(text);
 }
 
-run(process.argv.slice(2).join(' ')).then(() => Laminar.shutdown());
+run(process.argv.slice(2).join(' '))
+  .catch(console.error)
+  .finally(() => Laminar.shutdown());
