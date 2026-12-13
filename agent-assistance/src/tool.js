@@ -1,6 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
+const TIME_ZONE = 'Asia/Kolkata';
+
 export const dateTimeTool = tool({
   description: 'Returns the current date and time in IST (Asia/Kolkata).',
   inputSchema: z.object({}),
@@ -14,11 +16,11 @@ export const dateTimeTool = tool({
   execute: async () => {
     const now = new Date();
     const dateTime = now.toLocaleString('en-IN', {
-      timeZone: 'Asia/Kolkata',
+      timeZone: TIME_ZONE,
       dateStyle: 'full',
       timeStyle: 'short',
     });
-    return { dateTime, iso: now.toISOString(), timeZone: 'Asia/Kolkata' };
+    return { dateTime, iso: now.toISOString(), timeZone: TIME_ZONE };
   },
 });
 
