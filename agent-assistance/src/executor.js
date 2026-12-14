@@ -40,7 +40,7 @@ const TOOL_DEFINITIONS = {
 };
 
 export async function singleTurnWithMocks(data) {
-  const mockedTools = buildMockedTools(data);
+  const messages = buildMessages(data);
 
   const tools = {};
 
@@ -53,4 +53,26 @@ export async function singleTurnWithMocks(data) {
       });
     }
   }
+
+  const result = await generateText({
+    model: openai(data.config?.model ?? 'gpt-4o-mini'),
+    messages,
+    tools,
+    stopWhen: stepCountIs(1),
+    temperature: data.config?.temperature ?? undefined,
+  });
+
+  // Extract tool calls from the result
+  const toolCalls = (result.toolCalls ?? []).map((tc) => ({
+    toolName: tc.toolName,
+    args: 'args' in tc ? tc.args : {},
+  }));
+
+  const toolNames = toolCalls.map((tc) => tc.toolName);
+
+  return {
+    toolCalls,
+    toolNames,
+    selectedAny: toolNames.length > 0,
+  };
 }
