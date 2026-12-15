@@ -1,7 +1,7 @@
 import { generateText, stepCountIs, tool } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { z } from 'zod';
-import { buildMessages, buildMockedTools } from './utils.js';
+import { buildMessages, buildMockedTools, getSystemPrompt } from './utils.js';
 
 const TOOL_DEFINITIONS = {
   // File tools
@@ -56,6 +56,7 @@ export async function singleTurnWithMocks(data) {
 
   const result = await generateText({
     model: openai(data.config?.model ?? 'gpt-4o-mini'),
+    instructions: getSystemPrompt(data),
     messages,
     tools,
     stopWhen: stepCountIs(1),

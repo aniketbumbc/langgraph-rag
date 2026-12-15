@@ -27,12 +27,13 @@ export const buildMockedTools = (mockTools) => {
 };
 
 /**
- * Build message array from eval data
+ * System prompt for eval data (AI SDK v7 takes it via `instructions`)
+ */
+export const getSystemPrompt = (data) => data.systemPrompt ?? SYSTEM_PROMPT;
+
+/**
+ * Build message array from eval data (no system message)
  */
 export const buildMessages = (data) => {
-  const systemPrompt = data.systemPrompt ?? SYSTEM_PROMPT;
-  return [
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: data.prompt },
-  ];
+  return [{ role: 'user', content: data.prompt }];
 };
