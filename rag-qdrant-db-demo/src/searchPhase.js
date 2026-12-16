@@ -10,7 +10,7 @@ const { values, positionals } = parseArgs({
   },
 });
 
-const queryText = positionals[0];
+const queryText = positionals.join(' ').trim();
 if (!queryText) {
   console.error(
     'Usage: npm run search -- "your question" [--category Seafood] [--max-price 15] [--min-score 0.3]',
@@ -58,11 +58,14 @@ if (result.points.length === 0) {
   console.log('No matching items found.');
 }
 
-for (const hit of result.points) {
-  console.log(`Item Name: ${hit.payload.item_name}`);
-  console.log(`Score: ${hit.score}`);
-  console.log(`Description: ${hit.payload.description}`);
-  console.log(`Price: $${hit.payload.price.toFixed(2)}`);
-  console.log(`Category: ${hit.payload.category}`);
+function printHit({ score, payload }) {
+  const { item_name, description, price, category } = payload;
+  console.log(`Item Name: ${item_name}`);
+  console.log(`Score: ${score}`);
+  console.log(`Description: ${description}`);
+  console.log(`Price: $${price.toFixed(2)}`);
+  console.log(`Category: ${category}`);
   console.log('-----------------------------');
 }
+
+result.points.forEach(printHit);
