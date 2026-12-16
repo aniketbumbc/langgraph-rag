@@ -6,22 +6,22 @@ import {
 } from './config.js';
 import { menuItems } from './data/menuItems.js';
 
-const { exists } = await client.collectionExists(COLLECTION_NAME);
-if (!exists) {
+// Payload fields that search can filter by
+const PAYLOAD_INDEXES = { category: 'text', price: 'float' };
+
+async function ensureCollection() {
+  const { exists } = await client.collectionExists(COLLECTION_NAME);
+  if (exists) return;
   await client.createCollection(COLLECTION_NAME, {
     vectors: { size: VECTOR_SIZE, distance: 'Cosine' },
   });
 }
 
-// Indexes so search can filter by category and price
-await client.createPayloadIndex(COLLECTION_NAME, {
-  field_name: 'category',
-  field_schema: 'text',
-});
-await client.createPayloadIndex(COLLECTION_NAME, {
-  field_name: 'price',
-  field_schema: 'float',
-});
+await ensureCollection();
+
+for (const [field_name, field_schema] of Object.entries(PAYLOAD_INDEXES)) {
+  await client.createPayloadIndex(COLLECTION_NAME, { field_name, field_schema });
+}
 
 function toPoint({ name, description, price, category }, id) {
   return {
