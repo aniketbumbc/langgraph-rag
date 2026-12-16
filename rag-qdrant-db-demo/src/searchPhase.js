@@ -18,13 +18,29 @@ if (!queryText) {
   process.exit(1);
 }
 
-// Build filter from optional flags
-const must = [];
-if (values.category) {
-  must.push({ key: 'category', match: { text: values.category } });
+function toNumber(value, flag) {
+  if (value === undefined) return undefined;
+  const number = Number(value);
+  if (value.trim() === '' || !Number.isFinite(number)) {
+    console.error(`${flag} must be a number, got "${value}"`);
+    process.exit(1);
+  }
+  return number;
 }
-if (values['max-price']) {
-  must.push({ key: 'price', range: { lte: Number(values['max-price']) } });
+
+const maxPrice = toNumber(values['max-price'], '--max-price');
+const minScore = toNumber(values['min-score'], '--min-score');
+
+// Build filter from optional flags
+function buildFilter({ category, maxPrice }) {
+  const must = [];
+  if (category) {
+    must.push({ key: 'category', match: { text: category } });
+  }
+  if (maxPrice !== undefined) {
+    must.push({ key: 'price', range: { lte: maxPrice } });
+  }
+  return must.length ? { must } : undefined;
 }
 
 const result = await client.query(COLLECTION_NAME, {
@@ -32,8 +48,8 @@ const result = await client.query(COLLECTION_NAME, {
     text: queryText,
     model: EMBEDDING_MODEL,
   },
-  filter: must.length ? { must } : undefined,
-  score_threshold: values['min-score'] ? Number(values['min-score']) : undefined,
+  filter: buildFilter({ category: values.category, maxPrice }),
+  score_threshold: minScore,
   limit: 5,
   with_payload: true,
 });
