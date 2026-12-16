@@ -23,19 +23,24 @@ await client.createPayloadIndex(COLLECTION_NAME, {
   field_schema: 'float',
 });
 
-const points = menuItems.map((item, idx) => ({
-  id: idx,
-  vector: {
-    text: `${item.name} ${item.description}`,
-    model: EMBEDDING_MODEL,
-  },
-  payload: {
-    item_name: item.name,
-    description: item.description,
-    price: item.price,
-    category: item.category,
-  },
-}));
+function toPoint({ name, description, price, category }, id) {
+  return {
+    id,
+    vector: {
+      text: `${name} ${description}`,
+      model: EMBEDDING_MODEL,
+    },
+    payload: { item_name: name, description, price, category },
+  };
+}
+
+const points = menuItems.map(toPoint);
 
 await client.upsert(COLLECTION_NAME, { points });
+
+// Delete points that are no longer in the menu
+await client.delete(COLLECTION_NAME, {
+  filter: { must_not: [{ has_id: points.map((p) => p.id) }] },
+});
+
 console.log(`Indexed ${points.length} items into "${COLLECTION_NAME}"`);
