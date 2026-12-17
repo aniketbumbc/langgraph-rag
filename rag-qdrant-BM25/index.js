@@ -1,11 +1,5 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
+import { client, COLLECTION, BM25_MODEL } from './config.js';
 import { menuItems } from './data/menuItems.js';
-
-const client = new QdrantClient({
-  url: process.env.QDRANT_URL,
-  apiKey: process.env.QDRANT_API_KEY,
-});
-const COLLECTION = 'menu_bm25';
 
 // Step 1: create the collection
 await client.createCollection(COLLECTION, {
@@ -18,7 +12,7 @@ const points = menuItems.map((item, i) => ({
   vector: {
     bm25: {
       text: `${item.name} ${item.description} ${item.category}`,
-      model: 'qdrant/bm25', // Qdrant computes the BM25 vector itself
+      model: BM25_MODEL, // Qdrant computes the BM25 vector itself
     },
   },
   payload: item, // keep the full item so it comes back in results

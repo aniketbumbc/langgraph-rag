@@ -1,10 +1,4 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
-
-const client = new QdrantClient({
-  url: process.env.QDRANT_URL,
-  apiKey: process.env.QDRANT_API_KEY,
-});
-const COLLECTION = 'menu_bm25';
+import { client, COLLECTION, BM25_MODEL } from './config.js';
 
 const query = process.argv.slice(2).join(' ');
 if (!query) {
@@ -14,7 +8,7 @@ if (!query) {
 
 // Step 3: BM25 search — Qdrant turns the query text into a sparse vector
 const result = await client.query(COLLECTION, {
-  query: { text: query, model: 'qdrant/bm25' },
+  query: { text: query, model: BM25_MODEL },
   using: 'bm25',
   limit: 5,
   with_payload: true,
