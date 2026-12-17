@@ -1,6 +1,6 @@
 import { client, COLLECTION, BM25_MODEL } from './config.js';
 
-const query = process.argv.slice(2).join(' ');
+const query = process.argv.slice(2).join(' ').trim();
 if (!query) {
   console.log('Usage: npm run search -- "your query"');
   process.exit(1);
@@ -19,5 +19,5 @@ if (result.points.length === 0) {
   console.log('No matches (BM25 needs at least one shared word).');
 }
 for (const p of result.points) {
-  console.log(`${p.score.toFixed(3)}  ${p.payload.name}  ($${p.payload.price})`);
+  console.log(`${p.score.toFixed(3)}  ${p.payload.name}  ($${p.payload.price.toFixed(2)})`);
 }
